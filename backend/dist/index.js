@@ -5,7 +5,7 @@ import swaggerjsdoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./utils/auth.js";
-import { PORT, APP_HOME } from "./utils/secrets.js";
+import { PORT, APP_HOME, FRONTEND_ORIGIN } from "./utils/secrets.js";
 import userRouter from "./routes/user.js";
 import booksRouter from "./routes/books.js";
 import cartRouter from "./routes/cart.js";
@@ -14,7 +14,7 @@ import { authMiddleware } from "./utils/authMiddleware.js";
 const app = express();
 const port = PORT || 4000;
 app.use(cors({
-    origin: APP_HOME,
+    origin: [APP_HOME, FRONTEND_ORIGIN].filter((x) => !!x),
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true,
 }));
@@ -25,7 +25,25 @@ app.use(cors({
 // app.all("/api/auth/*", toNodeHandler(auth)) // For ExpressJS v4
 app.all("/api/auth/*splat", toNodeHandler(auth)); // For ExpressJS v5
 // Middlewares
-app.use(helmet());
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            baseUri: ["'self'"],
+            fontSrc: ["'self'", "https:", "data:"],
+            formAction: ["'self'"],
+            frameAncestors: ["'self'"],
+            frameSrc: ["'self'", "https://www.google.com"],
+            imgSrc: ["'self'", "data:", "https:"],
+            objectSrc: ["'none'"],
+            scriptSrc: ["'self'", "https://static.cloudflareinsights.com"],
+            scriptSrcAttr: ["'none'"],
+            styleSrc: ["'self'", "https:", "'unsafe-inline'"],
+            connectSrc: ["'self'", "https:"],
+            upgradeInsecureRequests: [],
+        },
+    },
+}));
 app.use(express.json());
 app.use(express.static("public", { dotfiles: "allow" }));
 app.use(express.urlencoded({ extended: true }));

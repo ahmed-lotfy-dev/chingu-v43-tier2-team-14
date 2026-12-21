@@ -17,5 +17,9 @@ export const auth = betterAuth({
             redirectURI: process.env.REDIRECT_CALLBACK_URL,
         },
     },
-    trustedOrigins: ["http://localhost:3000", "https://books-app.ahmedlotfy.dev"],
+    trustedOrigins: [
+        "http://localhost:3000",
+        "https://books-app.ahmedlotfy.dev",
+        process.env.FRONTEND_ORIGIN || "",
+    ].filter(Boolean),
 });
